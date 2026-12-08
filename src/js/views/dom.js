@@ -3,13 +3,28 @@ import icons from 'url:../../img/icons.svg'; // Parcel 2
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SAFE_PROTOCOLS = ['http:', 'https:'];
 
+// The API returns some fields HTML-encoded (e.g. "Salami &amp; peppadew").
+// A <textarea> in an inert document parses its content as RCDATA: entities
+// are decoded but no elements are created and nothing can execute.
+const decoder = document.implementation
+  .createHTMLDocument('')
+  .createElement('textarea');
+
+const decodeEntities = function (text) {
+  if (!text.includes('&')) return text;
+  decoder.innerHTML = text;
+  return decoder.value;
+};
+
 const appendChildren = function (parent, children) {
   children
     .flat()
     .filter(child => child !== null && child !== undefined && child !== false)
     .forEach(child =>
       parent.append(
-        child instanceof Node ? child : document.createTextNode(String(child))
+        child instanceof Node
+          ? child
+          : document.createTextNode(decodeEntities(String(child)))
       )
     );
   return parent;
@@ -18,7 +33,7 @@ const appendChildren = function (parent, children) {
 const setAttributes = function (element, attrs) {
   Object.entries(attrs).forEach(([name, value]) => {
     if (value === null || value === undefined || value === false) return;
-    element.setAttribute(name, String(value));
+    element.setAttribute(name, decodeEntities(String(value)));
   });
   return element;
 };
