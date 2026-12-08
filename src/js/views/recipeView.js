@@ -1,7 +1,6 @@
 import View from './View.js';
 
-// import icons from '../img/icons.svg'; // Parcel 1
-import icons from 'url:../../img/icons.svg'; // Parcel 2
+import { el, fragment, icon, safeUrl } from './dom.js';
 import { Fraction } from 'fractional';
 
 class RecipeView extends View {
@@ -31,111 +30,131 @@ class RecipeView extends View {
   }
 
   _generateMarkup() {
-    return `
-      <figure class="recipe__fig">
-        <img src="${this._data.image}" alt="${
-      this._data.title
-    }" class="recipe__img" />
-        <h1 class="recipe__title">
-          <span>${this._data.title}</span>
-        </h1>
-      </figure>
+    const {
+      image,
+      title,
+      cookingTime,
+      servings,
+      key,
+      bookmarked,
+      ingredients,
+      publisher,
+      sourceUrl,
+    } = this._data;
 
-      <div class="recipe__details">
-        <div class="recipe__info">
-          <svg class="recipe__info-icon">
-            <use href="${icons}#icon-clock"></use>
-          </svg>
-          <span class="recipe__info-data recipe__info-data--minutes">${
-            this._data.cookingTime
-          }</span>
-          <span class="recipe__info-text">minutes</span>
-        </div>
-        <div class="recipe__info">
-          <svg class="recipe__info-icon">
-            <use href="${icons}#icon-users"></use>
-          </svg>
-          <span class="recipe__info-data recipe__info-data--people">${
-            this._data.servings
-          }</span>
-          <span class="recipe__info-text">servings</span>
+    const servingsButton = updateTo =>
+      el(
+        'button',
+        { class: 'btn--tiny btn--update-servings', 'data-update-to': updateTo },
+        icon(updateTo < servings ? 'icon-minus-circle' : 'icon-plus-circle')
+      );
 
-          <div class="recipe__info-buttons">
-            <button class="btn--tiny btn--update-servings" data-update-to="${
-              this._data.servings - 1
-            }">
-              <svg>
-                <use href="${icons}#icon-minus-circle"></use>
-              </svg>
-            </button>
-            <button class="btn--tiny btn--update-servings" data-update-to="${
-              this._data.servings + 1
-            }">
-              <svg>
-                <use href="${icons}#icon-plus-circle"></use>
-              </svg>
-            </button>
-          </div>
-        </div>
+    return fragment(
+      el(
+        'figure',
+        { class: 'recipe__fig' },
+        el('img', { src: safeUrl(image), alt: title, class: 'recipe__img' }),
+        el('h1', { class: 'recipe__title' }, el('span', {}, title))
+      ),
 
-        <div class="recipe__user-generated ${this._data.key ? '' : 'hidden'}">
-          <svg>
-            <use href="${icons}#icon-user"></use>
-          </svg>
-        </div>
-        <button class="btn--round btn--bookmark">
-          <svg class="">
-            <use href="${icons}#icon-bookmark${
-      this._data.bookmarked ? '-fill' : ''
-    }"></use>
-          </svg>
-        </button>
-      </div>
+      el(
+        'div',
+        { class: 'recipe__details' },
+        el(
+          'div',
+          { class: 'recipe__info' },
+          icon('icon-clock', 'recipe__info-icon'),
+          el(
+            'span',
+            { class: 'recipe__info-data recipe__info-data--minutes' },
+            cookingTime
+          ),
+          el('span', { class: 'recipe__info-text' }, 'minutes')
+        ),
+        el(
+          'div',
+          { class: 'recipe__info' },
+          icon('icon-users', 'recipe__info-icon'),
+          el(
+            'span',
+            { class: 'recipe__info-data recipe__info-data--people' },
+            servings
+          ),
+          el('span', { class: 'recipe__info-text' }, 'servings'),
+          el(
+            'div',
+            { class: 'recipe__info-buttons' },
+            servingsButton(servings - 1),
+            servingsButton(servings + 1)
+          )
+        ),
+        el(
+          'div',
+          { class: `recipe__user-generated ${key ? '' : 'hidden'}` },
+          icon('icon-user')
+        ),
+        el(
+          'button',
+          { class: 'btn--round btn--bookmark' },
+          icon(`icon-bookmark${bookmarked ? '-fill' : ''}`, '')
+        )
+      ),
 
-      <div class="recipe__ingredients">
-        <h2 class="heading--2">Recipe ingredients</h2>
-        <ul class="recipe__ingredient-list">
-          ${this._data.ingredients.map(this._generateMarkupIngredient).join('')}
-      </div>
+      el(
+        'div',
+        { class: 'recipe__ingredients' },
+        el('h2', { class: 'heading--2' }, 'Recipe ingredients'),
+        el(
+          'ul',
+          { class: 'recipe__ingredient-list' },
+          ingredients.map(this._generateMarkupIngredient)
+        )
+      ),
 
-      <div class="recipe__directions">
-        <h2 class="heading--2">How to cook it</h2>
-        <p class="recipe__directions-text">
-          This recipe was carefully designed and tested by
-          <span class="recipe__publisher">${
-            this._data.publisher
-          }</span>. Please check out
-          directions at their website.
-        </p>
-        <a
-          class="btn--small recipe__btn"
-          href="${this._data.sourceUrl}"
-          target="_blank"
-        >
-          <span>Directions</span>
-          <svg class="search__icon">
-            <use href="${icons}#icon-arrow-right"></use>
-          </svg>
-        </a>
-      </div>
-    `;
+      el(
+        'div',
+        { class: 'recipe__directions' },
+        el('h2', { class: 'heading--2' }, 'How to cook it'),
+        el(
+          'p',
+          { class: 'recipe__directions-text' },
+          'This recipe was carefully designed and tested by ',
+          el('span', { class: 'recipe__publisher' }, publisher),
+          '. Please check out directions at their website.'
+        ),
+        el(
+          'a',
+          {
+            class: 'btn--small recipe__btn',
+            href: safeUrl(sourceUrl),
+            target: '_blank',
+            rel: 'noopener noreferrer',
+          },
+          el('span', {}, 'Directions'),
+          icon('icon-arrow-right', 'search__icon')
+        )
+      )
+    );
   }
 
   _generateMarkupIngredient(ing) {
-    return `
-    <li class="recipe__ingredient">
-      <svg class="recipe__icon">
-        <use href="${icons}#icon-check"></use>
-      </svg>
-      <div class="recipe__quantity">${
+    return el(
+      'li',
+      { class: 'recipe__ingredient' },
+      icon('icon-check', 'recipe__icon'),
+      el(
+        'div',
+        { class: 'recipe__quantity' },
         ing.quantity ? new Fraction(ing.quantity).toString() : ''
-      }</div>
-      <div class="recipe__description">
-        <span class="recipe__unit">${ing.unit}</span>
-        ${ing.description}
-      </div>
-    </li>
-  `;
+      ),
+      el(
+        'div',
+        { class: 'recipe__description' },
+        el('span', { class: 'recipe__unit' }, ing.unit),
+        ' ',
+        ing.description
+      )
+    );
   }
 }
 

@@ -1,6 +1,6 @@
 import View from './View.js';
 
-import icons from 'url:../../img/icons.svg'; // Parcel 2
+import { el, fragment, icon } from './dom.js';
 
 class paginationView extends View {
   _parentElement = document.querySelector('.pagination');
@@ -21,56 +21,38 @@ class paginationView extends View {
       this._data.results.length / this._data.resultsPerPage
     );
 
+    const prevButton = () =>
+      el(
+        'button',
+        {
+          'data-goto': curPage - 1,
+          class: 'btn--inline pagination__btn--prev',
+        },
+        icon('icon-arrow-left', 'search__icon'),
+        el('span', {}, curPage - 1)
+      );
+    const nextButton = () =>
+      el(
+        'button',
+        {
+          'data-goto': curPage + 1,
+          class: 'btn--inline pagination__btn--next',
+        },
+        el('span', {}, curPage + 1),
+        icon('icon-arrow-right', 'search__icon')
+      );
+
     // Page 1, and there are other pages
-    if (curPage === 1 && numPages > 1) {
-      return `
-          <button data-goto="${
-            curPage + 1
-          }" class="btn--inline pagination__btn--next">
-            <span>${curPage + 1}</span>
-            <svg class="search__icon">
-              <use href="${icons}#icon-arrow-right"></use>
-            </svg>
-          </button>`;
-    }
-    // Page 1, and there are NO other pages
+    if (curPage === 1 && numPages > 1) return nextButton();
+
     // Last page
-    if (curPage === numPages && numPages > 1) {
-      return `
-        <button data-goto="${
-          curPage - 1
-        }"  class="btn--inline pagination__btn--prev">
-          <svg class="search__icon">
-            <use href="${icons}#icon-arrow-left"></use>
-          </svg>
-          <span>${curPage - 1}</span>
-        </button>`;
-    }
+    if (curPage === numPages && numPages > 1) return prevButton();
 
     // Other page
-    if (curPage < numPages) {
-      return `
-        <button data-goto="${
-          curPage - 1
-        }"  class="btn--inline pagination__btn--prev">
-          <svg class="search__icon">
-            <use href="${icons}#icon-arrow-left"></use>
-          </svg>
-          <span>${curPage - 1}</span>
-        </button>
-
-         <button class="btn--inline pagination__btn--next">
-            <span>${curPage + 1}</span>
-            <svg class="search__icon">
-              <use href="${icons}#icon-arrow-right"></use>
-            </svg>
-          </button>
-        
-        `;
-    }
+    if (curPage < numPages) return fragment(prevButton(), nextButton());
 
     // Page 1, and there are NO other pages
-    return '';
+    return fragment();
   }
 }
 

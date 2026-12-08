@@ -1,6 +1,6 @@
 import View from './View.js';
 import previewView from './previewView.js';
-import icons from 'url:../../img/icons.svg'; // Parcel 2
+import { fragment } from './dom.js';
 
 class ResultsView extends View {
   _parentElement = document.querySelector('.results');
@@ -8,7 +8,9 @@ class ResultsView extends View {
   _message = '';
 
   _generateMarkup() {
-    return this._data.map(result => previewView.render(result, false)).join('');
+    return fragment(
+      this._data.map(result => previewView.render(result, false))
+    );
   }
 }
 
