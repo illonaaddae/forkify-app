@@ -1,4 +1,4 @@
-import icons from 'url:../../img/icons.svg'; // Parcel 2
+import { el, fragment, icon } from './dom.js';
 
 export default class View {
   _data;
@@ -6,8 +6,8 @@ export default class View {
   /**
    * Render the received object to the DOM
    * @param {Object | Object[]} data The data to be rendered (e.g. recipe)
-   * @param {boolean} [render=true] If false, create markup string instead of rendering to the DOM
-   * @returns {undefined | string} A markup string is returned if render=false
+   * @param {boolean} [render=true] If false, return the DOM nodes instead of rendering them
+   * @returns {undefined | DocumentFragment} DOM nodes are returned if render=false
    * @this {Object} View instance
    * @author Illona Addae
    * @todo Finish implementation
@@ -17,32 +17,31 @@ export default class View {
       return this.renderError();
 
     this._data = data;
-    const markup = this._generateMarkup();
+    const nodes = this._generateMarkup();
 
-    if (!render) return markup;
+    if (!render) return nodes;
 
     this._clear();
-    this._parentElement.insertAdjacentHTML('afterbegin', markup);
+    this._parentElement.append(nodes);
   }
 
   update(data) {
     this._data = data;
-    const newMarkup = this._generateMarkup();
+    const newDOM = fragment(this._generateMarkup());
 
-    const newDOM = document.createRange().createContextualFragment(newMarkup);
     const newElements = Array.from(newDOM.querySelectorAll('*'));
     const curElements = Array.from(this._parentElement.querySelectorAll('*'));
 
     newElements.forEach((newEl, i) => {
       const curEl = curElements[i];
-      // console.log(curEl, newEl.isEqualNode(curEl));
+      if (!curEl) return;
 
       // Updates changed TEXT
       if (
         !newEl.isEqualNode(curEl) &&
-        newEl.firstChild?.nodeValue.trim() !== ''
+        newEl.firstChild?.nodeType === Node.TEXT_NODE &&
+        newEl.firstChild.nodeValue.trim() !== ''
       ) {
-        // console.log('💥', newEl.firstChild.nodeValue.trim());
         curEl.textContent = newEl.textContent;
       }
 
@@ -55,48 +54,37 @@ export default class View {
   }
 
   _clear() {
-    this._parentElement.innerHTML = '';
+    this._parentElement.replaceChildren();
   }
 
   renderSpinner() {
-    const markup = `
-      <div class="spinner">
-        <svg>
-          <use href="${icons}#icon-loader"></use>
-        </svg>
-      </div>
-    `;
     this._clear();
-    this._parentElement.insertAdjacentHTML('afterbegin', markup);
+    this._parentElement.append(
+      el('div', { class: 'spinner' }, icon('icon-loader'))
+    );
   }
 
   renderError(message = this._errorMessage) {
-    const markup = `
-      <div class="error">
-        <div>
-          <svg>
-            <use href="${icons}#icon-alert-triangle"></use>
-          </svg>
-        </div>
-        <p>${message}</p>
-      </div>
-    `;
     this._clear();
-    this._parentElement.insertAdjacentHTML('afterbegin', markup);
+    this._parentElement.append(
+      el(
+        'div',
+        { class: 'error' },
+        el('div', {}, icon('icon-alert-triangle')),
+        el('p', {}, message)
+      )
+    );
   }
 
   renderMessage(message = this._message) {
-    const markup = `
-      <div class="message">
-        <div>
-          <svg>
-            <use href="${icons}#icon-smile"></use>
-          </svg>
-        </div>
-        <p>${message}</p>
-      </div>
-    `;
     this._clear();
-    this._parentElement.insertAdjacentHTML('afterbegin', markup);
+    this._parentElement.append(
+      el(
+        'div',
+        { class: 'message' },
+        el('div', {}, icon('icon-smile')),
+        el('p', {}, message)
+      )
+    );
   }
 }

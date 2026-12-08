@@ -113,7 +113,11 @@ const controlAddRecipe = async function (newRecipe) {
     bookmarksView.render(model.state.bookmarks);
 
     // Change ID in URL
-    window.history.pushState(null, '', `#${model.state.recipe.id}`);
+    window.history.pushState(
+      null,
+      '',
+      `#${encodeURIComponent(model.state.recipe.id)}`
+    );
 
     // Close form window
     setTimeout(function () {
