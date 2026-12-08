@@ -3,18 +3,21 @@ import icons from 'url:../../img/icons.svg'; // Parcel 2
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SAFE_PROTOCOLS = ['http:', 'https:'];
 
-// The API returns some fields HTML-encoded (e.g. "Salami &amp; peppadew").
+// The API returns some text HTML-encoded (e.g. "Salami &amp; peppadew").
 // A <textarea> in an inert document parses its content as RCDATA: entities
-// are decoded but no elements are created and nothing can execute.
+// are decoded, tags stay text, and nothing can execute.
 const decoder = document.implementation
   .createHTMLDocument('')
   .createElement('textarea');
 
-const decodeEntities = function (text) {
+const decodeText = function (text) {
   if (!text.includes('&')) return text;
   decoder.innerHTML = text;
   return decoder.value;
 };
+
+// URLs are used exactly as given: decoding would turn "&region=" into "®ion=".
+const URL_ATTRIBUTES = ['href', 'src'];
 
 const appendChildren = function (parent, children) {
   children
@@ -24,7 +27,7 @@ const appendChildren = function (parent, children) {
       parent.append(
         child instanceof Node
           ? child
-          : document.createTextNode(decodeEntities(String(child)))
+          : document.createTextNode(decodeText(String(child)))
       )
     );
   return parent;
@@ -33,7 +36,11 @@ const appendChildren = function (parent, children) {
 const setAttributes = function (element, attrs) {
   Object.entries(attrs).forEach(([name, value]) => {
     if (value === null || value === undefined || value === false) return;
-    element.setAttribute(name, decodeEntities(String(value)));
+    const text = String(value);
+    element.setAttribute(
+      name,
+      URL_ATTRIBUTES.includes(name) ? text : decodeText(text)
+    );
   });
   return element;
 };
